@@ -116,7 +116,7 @@
       s.t8 = Math.max(1.6 + 0.3 * (tauEnd - 1.6), Math.min(first - 0.5, tauEnd - 2.5));
       s.tau = mono([K.k2, K.k3, K.k4, K.k6, K.k7, K.k8, K.k9], [tin, 0.64 * tin, 0.35 * tin, 0, 1.6, s.t8, tauEnd]);
       // beside the aircraft (offsets from the ramp's lip): behind it, into the hold, a creep, then out with the paper
-      s.inC = [[0, 0.5, 3.2], [0, 0.6, -1.0]];
+      s.inC = [[0, 0.5, 4.1], [0, 0.6, -1.0]];
       s.inT = [[0, 0.35, -2], [0, 0.15, -3]];
       s.inU = mono([K.k4, K.k5], [0, 1]);
       // out through the ramp, then just above and behind it, looking down the stream of paper as the aircraft pulls away

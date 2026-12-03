@@ -364,14 +364,13 @@
                     <option value="50-64">50 – 64</option>
                     <option value="65-plus">65 or over</option>
                   </select>
+                  <!-- COPY: needs approval (Greg, Dec 2026: email updates and the privacy
+                       agreement are two separate boxes; updates stay optional) -->
                   <label class="consent-row">
                     <input type="checkbox" id="coalitionConsent" />
                     <span
-                      >Email me Blueprint &amp; Six Degrees updates. I agree to the
-                      <a href="privacy.html" target="_blank" rel="noopener"
-                        >privacy policy</a
-                      >. (Leave the box and email blank to take part
-                      anonymously.)</span
+                      >Email me Blueprint &amp; Six Degrees updates. (Optional: leave
+                      this box and the email blank to take part anonymously.)</span
                     >
                   </label>
                   <!-- separate, explicit opt-in: publishing your words is a
@@ -383,6 +382,17 @@
                       every message written here. Published without your name or
                       email, and only after review. Leave unticked and your
                       letter is never stored.</span
+                    >
+                  </label>
+                  <!-- COPY: needs approval. Required: the form keeps the reader's answers
+                       even without an email, so everyone agrees to the privacy policy -->
+                  <label class="consent-row">
+                    <input type="checkbox" id="privacyConsent" required aria-required="true" />
+                    <span
+                      >I have read and agree to the
+                      <a href="privacy.html" target="_blank" rel="noopener"
+                        >privacy policy</a
+                      >.</span
                     >
                   </label>
                   <div id="turnstileBox" class="turnstile-box"></div>

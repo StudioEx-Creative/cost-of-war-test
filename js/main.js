@@ -465,6 +465,30 @@ function goTo(id) {
     ?.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "start" });
 }
 
+// "When you're ready" (the story's last link, #haveyoursay) and any other link from the story down
+// into the tools: scroll there smoothly, so the story's last moments play on the way, instead of the
+// browser's instant jump. Reduced motion and ?static=1 keep the jump. The address and Back still work,
+// and keyboard and screen-reader readers carry on from the target, as after a jump.
+document.addEventListener("click", (e) => {
+  const story = document.getElementById("story");
+  const a = e.target.closest && e.target.closest('a[href^="#"]');
+  if (!a || !story || !story.contains(a) || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  let t = null;
+  try {
+    t = document.getElementById(decodeURIComponent(a.getAttribute("href").slice(1)));
+  } catch (err) {}
+  if (!t || story.contains(t)) return; // links within the story stay the story's own
+  if ((location.search + location.hash).includes("static") || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  e.preventDefault();
+  if (location.hash !== a.hash) history.pushState(null, "", a.hash);
+  t.scrollIntoView({ behavior: "smooth", block: "start" });
+  if (!t.hasAttribute("tabindex")) {
+    t.setAttribute("tabindex", "-1");
+    t.addEventListener("blur", () => t.removeAttribute("tabindex"), { once: true });
+  }
+  t.focus({ preventScroll: true });
+});
+
 // continue: confirm the ordered list, then flow to the country step
 function goToCountryFromRedist() {
   goTo(ranking.length === 0 ? "redistribute" : "countrySection");
@@ -1307,6 +1331,14 @@ function animCoalitionNum(target) {
 function submitCoalition() {
   if (ranking.length < 1) {
     alert("Fund some causes and rank them first, then add your voice.");
+    return;
+  }
+  // the privacy agreement is its own box, required of everyone (the answers are kept even without an email)
+  const privacy = document.getElementById("privacyConsent");
+  if (privacy && !privacy.checked) {
+    // COPY: needs approval
+    alert("Please tick the box to agree to the privacy policy, then submit.");
+    privacy.focus();
     return;
   }
   let email = (document.getElementById("coalitionEmail")?.value || "").trim();
