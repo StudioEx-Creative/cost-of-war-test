@@ -1,0 +1,829 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>The Cost of War · test version</title>
+    <meta name="robots" content="noindex, nofollow" />
+<!-- Phase 4 preview of the scroll rebuild, in DEMO MODE: the new page, the story then the tools.
+     Made by p4-artifact-build/build.mjs from the repo; edit the repo, then rebuild. Nothing here reaches
+     the database or sends an email: js/config.js is blanked and the email calls are removed. -->
+<!-- no favicon file: an empty one stops a 404 in the console -->
+    <link rel="icon" href="data:," />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap"
+    />
+    <link rel="stylesheet" href="css/story.css" />
+    <!-- every scene's styles, one section per scene -->
+    <link rel="stylesheet" href="css/story/scenes.css" />
+    <!-- the tools: shared rules, then one section per tool (H1 to H6) -->
+    <link rel="stylesheet" href="css/tools.css" />
+<style>/* preview copy only: the link to the decisions page in the footer */
+  footer .review-link { margin-top: 8px; }
+  footer .review-link a { color: var(--white); text-decoration: underline; text-underline-offset: 4px; }
+</style>
+  </head>
+  <body>
+    <a class="skip-link" href="#haveyoursay">Skip to Have your say</a>
+    <a class="read-text" href="#static" onclick="setTimeout(function(){location.reload()},0)">Read as text</a>
+    <!-- H6: the small link near the top. The Archive itself is after the coalition. -->
+    <a class="archive-link" href="#roomSection"><span aria-hidden="true">▸</span> Enter the archive</a>
+
+    <!-- The story. The engine builds the stage, the deep-link anchors and the
+         reading-order plates in here (see js/story/README.md). -->
+    <main id="story" class="story" aria-label="The Cost of War, the story"></main>
+
+    <!-- The tools. From here on the reader's choices change what they see, not the scroll.
+         main.js owns the state and the logic; each tool's view reads it through ToolView.
+         The markers below show each builder its own region. -->
+
+    <!-- One region for the tools, so a screen reader can jump to them; each tool's title is a heading. -->
+    <section class="tools" aria-label="Have your say">
+    <!-- ══ H1 REDISTRIBUTE · START ══ view: js/tools/h1.js, its section of css/tools.css -->
+    <div class="hys-divider" id="haveyoursay" tabindex="-1">
+      <div class="hys-eyebrow"><span class="live-dot"></span>Have your say</div>
+      <h2 class="hys-title">What if we chose <span>differently?</span></h2>
+      <p class="hys-lead">
+        Governments hold the budgets, but the public holds the governments.
+        Every figure you have just seen is the result of choices, and choices
+        can change. The money to solve our greatest crises
+        <b>already exists</b> inside one year of military spending. This is not
+        a question of capacity. It is a question of will.
+      </p>
+    </div>
+
+    <!-- the tracker sticks only while this tool is on screen -->
+    <div class="h1-scope">
+      <!-- sticky tracker -->
+      <div class="tracker">
+        <div class="tracker-inner">
+          <div class="ti">
+            <div class="ti-lbl">budget remaining</div>
+            <div class="ti-val g" id="tiRem">$2.89T</div>
+          </div>
+          <div class="ti-bar-w">
+            <div class="ti-bar">
+              <div class="ti-bar-fill" id="tiBar" style="width: 100%"></div>
+            </div>
+          </div>
+          <div class="ti ti-a">
+            <div class="ti-lbl">allocated</div>
+            <div class="ti-val a" id="tiAlloc">$0</div>
+          </div>
+          <div class="ti ti-c">
+            <div class="ti-lbl">issues funded</div>
+            <div class="ti-count" id="tiCount">0 · select issues to begin</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ REDISTRIBUTION (combined select = rank) ═══ -->
+      <div class="redist" id="redistribute">
+        <div class="h1-head">
+          <h3 class="fund-cta">Spend the $2.89 trillion on the world instead</h3>
+          <p class="fund-cta-sub">
+            Tap the causes you'd fund, <b>in order of priority — your most urgent
+            first</b>. The order you choose them in is your ranking. Watch the
+            military budget in the centre drain as you go.
+          </p>
+        </div>
+        <div class="redist-layout">
+          <div class="issue-col" id="issueColL"></div>
+          <div class="redist-canvas-col">
+            <div class="redist-prompt" id="redistPrompt" role="status">$2.89T to redistribute</div>
+          </div>
+          <div class="issue-col" id="issueColR"></div>
+        </div>
+
+        <!-- live ordered priorities + reorder (the ranking, folded in) -->
+        <div class="prio-panel" id="prioPanel">
+          <div class="prio-head">
+            Your priorities, in order
+            <span class="prio-hint">use ↑ ↓ to reorder · your top priority first</span>
+          </div>
+          <div class="prio-list" id="prioList"></div>
+        </div>
+
+        <div class="h1-main">
+          <!-- the Sheet: drawn by js/tools/h1.js, a picture of the numbers in the tracker -->
+          <div class="h1-stage" id="h1Stage" aria-hidden="true"></div>
+          <div class="sum-big" id="sumBig"></div>
+          <div class="sum-stmt" id="sumStmt">
+            The money to solve these crises already exists in the world's annual
+            military budgets. This is not a question of financial capacity. It is
+            a question of political will.
+          </div>
+        </div>
+
+        <div class="h1-actions">
+          <div class="continue-wrap">
+            <button
+              class="continue-btn"
+              id="toCountryBtn"
+              onclick="goToCountryFromRedist()"
+              disabled
+            >
+              Continue → Your country <span class="ar" aria-hidden="true">▾</span>
+            </button>
+          </div>
+          <div class="sum-btns">
+            <button class="btn btn-r" onclick="resetAll()"><span aria-hidden="true">↺</span> Reset</button>
+            <button class="btn-cta-out" onclick="openShare()"><span aria-hidden="true">↗</span> Share this</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ H1 REDISTRIBUTE · END ══ -->
+
+    <!-- ══ GATE (shared): opens once a cause is chosen. H2, H3 and H4 sit inside it. ══ -->
+    <div class="gated locked" id="journeyGate">
+      <div class="gate-msg">
+        <div class="gate-msg-inner">
+          <p>
+            Your letter writes itself from your choices.<br />Make one above to
+            continue.
+          </p>
+          <button
+            class="continue-btn say"
+            onclick="goToRedistribute()"
+          >
+            <span aria-hidden="true">▲</span> Choose what you'd fund
+          </button>
+        </div>
+      </div>
+      <div class="gated-content">
+        <!-- ══ H2 YOUR COUNTRY · START ══ view: js/tools/h2.js, its section of css/tools.css -->
+        <div class="journey-section" id="countrySection">
+          <div class="journey-inner">
+            <div class="journey-label">Step 01</div>
+            <h2 class="sec-title">Your country</h2>
+            <p class="journey-desc">
+              Every nation feeds the $2.89 trillion total. See what yours
+              spends, and what that money could fund instead.
+            </p>
+            <!-- the world total with the country inside it, drawn by js/tools/h2.js -->
+            <div class="cc-plane" id="ccPlane"></div>
+            <div class="country-ui">
+              <div class="country-select-wrap">
+                <select
+                  class="country-select"
+                  id="countrySelect"
+                  aria-label="Your country"
+                  onchange="showCountry(this.value)"
+                >
+                  <option value="">Select your country…</option>
+                </select>
+              </div>
+              <div
+                class="country-card"
+                id="countryData"
+                style="display: none"
+              ></div>
+            </div>
+            <div class="journey-actions">
+              <button
+                class="btn btn-t"
+                onclick="goToLetter()"
+                id="countryNextBtn"
+                disabled
+                style="opacity: 0.3"
+              >
+                Continue → Write the letter
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ H2 YOUR COUNTRY · END ══ -->
+
+        <!-- ══ H3 LETTER · START ══ view: js/tools/h3.js, its section of css/tools.css -->
+        <div class="journey-section" id="letterSection">
+          <div class="journey-inner">
+            <div class="letter-head">
+            <div class="journey-label">Step 02</div>
+            <h2 class="sec-title">Write the letter</h2>
+            <p class="journey-desc">
+              A personal letter, pre-written from your choices and editable in
+              full. Address it to your head of state. Send it, post it, or
+              screenshot it.
+            </p>
+            <div class="letter-prefill-note" id="letterNote">
+              ⚠ The highlighted parts need your input. Go back and rank your top
+              5 priorities, and pick your country, to complete the letter.
+            </div>
+            <div class="letter-fields">
+              <div class="letter-field">
+              <input
+                class="field-inp"
+                type="text"
+                id="letterName"
+                placeholder="Your name (optional, defaults to 'A concerned citizen')"
+                oninput="generateLetter()"
+              />
+              <span class="letter-field-hint" aria-hidden="true"></span>
+              </div>
+              <div class="letter-field">
+              <input
+                class="field-inp"
+                type="text"
+                id="letterTitle"
+                placeholder="Your leader's name / title (e.g. Prime Minister Starmer)"
+                oninput="generateLetter()"
+              />
+              <span class="letter-field-hint" aria-hidden="true"></span>
+              </div>
+            </div>
+            </div>
+            <div class="letter-stage">
+            <div class="letter-wrap">
+              <div class="letter-toolbar">
+                <span class="letter-toolbar-label" id="letterToolbarLabel">Your letter · editable</span>
+                <div class="letter-toolbar-actions" aria-live="polite">
+                  <button class="tool-btn" onclick="copyLetter()">Copy</button>
+                  <button class="tool-btn" onclick="emailLetter()">Email</button>
+                  <button class="tool-btn" onclick="tweetLetter()">
+                    Post to X
+                  </button>
+                </div>
+              </div>
+              <div
+                class="letter-body"
+                id="letterOutput"
+                contenteditable="true"
+                spellcheck="true"
+                role="textbox"
+                aria-multiline="true"
+                aria-labelledby="letterToolbarLabel"
+              ></div>
+            </div>
+            <div class="letter-actions">
+            <!-- single primary action: send it to your representative -->
+            <div class="letter-primary">
+              <button class="continue-btn say" onclick="sendToRepresentative()">
+                <span aria-hidden="true">✉</span> Send this letter to your representative
+              </button>
+            </div>
+            <div class="letter-contact-note" id="letterContactNote"></div>
+            <div class="letter-secondary">
+              <button class="link-btn" onclick="generateShareCard()">
+                Generate shareable card
+              </button>
+              <span class="link-sep">·</span>
+              <button class="link-btn" onclick="goToCoalition()">
+                Skip to the coalition
+              </button>
+            </div>
+            </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ H3 LETTER · END ══ -->
+
+        <!-- ══ H4 COALITION · START ══ view: js/tools/h4.js, its section of css/tools.css -->
+        <div
+          class="journey-section"
+          id="coalitionSection"
+          style="border-bottom: none"
+        >
+          <div class="journey-inner">
+            <div class="journey-label">Step 03</div>
+            <h2 class="sec-title">
+              Join the coalition
+            </h2>
+            <p class="journey-desc">
+              <span class="live-dot"></span>People choosing to fund the planet,
+              from around the world. Add your voice to the global tally.
+            </p>
+
+            <!-- ═══ INTERACTIVE 3D GLOBE ═══ -->
+            <svg class="globe-defs" aria-hidden="true">
+              <defs>
+                <radialGradient id="h4Spec" cx="0.3" cy="0.26" r="0.6">
+                  <stop offset="0" stop-color="#fff" stop-opacity="0.3" />
+                  <stop offset="0.45" stop-color="#fff" stop-opacity="0.09" />
+                  <stop offset="1" stop-color="#fff" stop-opacity="0" />
+                </radialGradient>
+                <radialGradient id="h4Shade" cx="0.32" cy="0.28" r="0.9">
+                  <stop offset="0" stop-color="#0A0A0A" stop-opacity="0" />
+                  <stop offset="0.38" stop-color="#0A0A0A" stop-opacity="0.18" />
+                  <stop offset="0.68" stop-color="#0A0A0A" stop-opacity="0.78" />
+                  <stop offset="0.9" stop-color="#0A0A0A" stop-opacity="0.97" />
+                </radialGradient>
+              </defs>
+            </svg>
+            <div class="globe-block">
+              <div class="globe-title">The coalition, lighting up the map</div>
+              <div class="globe-sub">
+                Each bar is a country's sign-ups.
+                <span class="globe-drag">Drag to spin.</span>
+              </div>
+              <div class="globe-wrap" id="globeWrap">
+                <div class="globe-loading" id="globeLoading">
+                  rendering the globe…
+                </div>
+              </div>
+            </div>
+
+            <div class="coalition-layout">
+              <div class="coalition-left">
+                <div class="coalition-display">
+                  <div class="coalition-num" id="coalitionNum">—</div>
+                  <div class="coalition-suffix">
+                    people have made their choice
+                  </div>
+                  <div class="coalition-bar-wrap">
+                    <div class="coalition-bar">
+                      <div class="coalition-bar-fill" id="coalitionBarFill"></div>
+                    </div>
+                  </div>
+                  <div class="coalition-top" id="coalitionTopIssues"></div>
+                </div>
+                <div class="coalition-form">
+                  <div class="coalition-email">
+                    <input
+                      class="field-inp"
+                      type="email"
+                      id="coalitionEmail"
+                      placeholder="Your email (optional, for Six Degrees waitlist & Blueprint updates)"
+                    />
+                    <!-- js/tools/h4.js shows the placeholder here on two lines on a phone -->
+                    <span class="coalition-ph" aria-hidden="true"></span>
+                  </div>
+                  <!-- optional, banded rather than exact so it can't identify -->
+                  <select class="field-inp" id="coalitionAge" aria-label="Your age range (optional)">
+                    <option value="">Your age range (optional)</option>
+                    <option value="under-18">Under 18</option>
+                    <option value="18-24">18 – 24</option>
+                    <option value="25-34">25 – 34</option>
+                    <option value="35-49">35 – 49</option>
+                    <option value="50-64">50 – 64</option>
+                    <option value="65-plus">65 or over</option>
+                  </select>
+                  <label class="consent-row">
+                    <input type="checkbox" id="coalitionConsent" />
+                    <span
+                      >Email me Blueprint &amp; Six Degrees updates. I agree to the
+                      <a href="privacy.html" target="_blank" rel="noopener"
+                        >privacy policy</a
+                      >. (Leave the box and email blank to take part
+                      anonymously.)</span
+                    >
+                  </label>
+                  <!-- separate, explicit opt-in: publishing your words is a
+                       different decision from joining the coalition -->
+                  <label class="consent-row">
+                    <input type="checkbox" id="letterConsent" />
+                    <span
+                      >Add my letter to <b>The Archive</b>, the shared artwork of
+                      every message written here. Published without your name or
+                      email, and only after review. Leave unticked and your
+                      letter is never stored.</span
+                    >
+                  </label>
+                  <div id="turnstileBox" class="turnstile-box"></div>
+                  <button
+                    class="btn btn-t"
+                    onclick="submitCoalition()"
+                  >
+                    Submit my priorities + generate shareable card
+                  </button>
+                  <div class="coalition-status">
+                    <div
+                      id="coalitionThanks"
+                      style="display: none"
+                      class="coalition-thanks"
+                      tabindex="-1"
+                    >
+                      ✓ Added to the coalition. Your card is ready, scroll down to
+                      download it.
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="global-prio" id="globalPrio"></div>
+            </div>
+          </div>
+        </div>
+        <!-- ══ H4 COALITION · END ══ -->
+      </div>
+    </div>
+
+    <!-- ══ H6 ARCHIVE · START ══ view: js/tools/h6.js, its section of css/tools.css -->
+    <!-- after the journey, outside the gate: every letter written here -->
+    <div class="room-cta">
+      <a class="room-cta-btn" href="#roomSection"><span aria-hidden="true">▸</span> Enter the archive</a>
+      <div class="room-cta-sub">every letter written here, yours among them</div>
+    </div>
+
+    <!-- The Archive: one sheet per person. Letters appear only where someone opted in AND a moderator cleared them. -->
+    <div class="room-section" id="roomSection">
+      <div class="room-hall">
+        <div class="room-pin">
+          <!-- COPY: needs approval (the scene description, here and in the stage's label; js/room.js adds the sheets from the true numbers) -->
+          <div class="room-stage" id="roomStage" tabindex="0" role="application" aria-label="The Archive. The field of faint points from The Human Impact, one for each person killed in armed conflict in a year, and one brighter point." aria-describedby="roomKeys">
+            <canvas id="roomCanvas" aria-hidden="true"></canvas>
+            <!-- still mode (reduced motion, ?static=1): the frame as it was, faded out over 200 ms when the view changes -->
+            <canvas class="room-fade" id="roomFade" aria-hidden="true"></canvas>
+            <div class="room-glow" id="roomGlow" aria-hidden="true" hidden></div>
+            <!-- without 3D: the same still, drawn in 2D with the true numbers (js/archive/still.js); its label is set from them -->
+            <!-- COPY: needs approval (the still's text alternative) -->
+            <div class="room-flat" id="roomFlat" role="img" aria-label="A still of the Archive: the field of faint points from The Human Impact, one for each person killed in armed conflict in a year, and one brighter point." hidden><canvas id="roomFlatCanvas"></canvas></div>
+            <div class="room-loading" id="roomLoading">entering the archive…</div>
+            <div class="room-aim" id="roomAim" hidden></div>
+            <!-- the visitor's own sheet: only after they sent the form, in this visit, on their own device -->
+            <div class="room-mine" id="roomMine" hidden>
+              <i class="rm-lead" aria-hidden="true"></i>
+              <span class="rm-tag" id="roomMineTag">Yours · pending review</span>
+            </div>
+          </div>
+          <div class="room-fog" aria-hidden="true"></div>
+
+          <!-- the drop, told while the Archive is pinned (js/archive/beats.js fills these from the true numbers).
+               Seen, not read: the same facts are in the words below, the spoken summary and the list. -->
+          <div class="room-beats" id="roomBeats" aria-hidden="true">
+            <!-- COPY: needs approval (the file line; design D1: FILE 13 is also S13's) -->
+            <p class="rb-file">FILE 13 · THE ARCHIVE</p>
+            <p class="rb-manifest" id="rbManifest"></p>
+            <p class="rb-line" id="rbDeaths"></p>
+            <p class="rb-line" id="rbLeaflets"></p>
+            <p class="rb-line" id="rbCarry"></p>
+            <p class="rb-line" id="rbNone"></p>
+            <div class="rb-count" id="rbCount">
+              <!-- COPY: needs approval ("people have joined") -->
+              <p class="rw-count"><b id="rbCountN">0</b> <span>people have joined</span></p>
+              <p class="rb-showing" id="rbShowing"></p>
+            </div>
+            <div class="rb-ratio" id="rbRatio">
+              <p class="rb-ratio-d" id="rbRatioD"></p>
+              <p class="rb-ratio-s" id="rbRatioS"></p>
+            </div>
+          </div>
+          <!-- B5, for anyone who has not sent the form: back to it, once the field is still (a link, so not in the hidden layer) -->
+          <!-- COPY: needs approval -->
+          <a class="rb-add" id="rbAdd" href="#haveyoursay">Add yours <span aria-hidden="true">→</span></a>
+
+          <div class="room-head">
+            <div class="chapter-num">The artwork · Everyone who has written</div>
+            <h2 class="sec-title">The Archive</h2>
+            <!-- COPY: needs approval -->
+            <p class="sec-desc">
+              The field of the dead from The Human Impact, and on it a sheet of
+              paper for every person who has joined. Walk among them and read
+              what strangers told their governments.
+            </p>
+            <div class="room-words">
+              <!-- the manifest and the ratio as text, in the still (reduced motion, ?static=1) and without 3D -->
+              <!-- COPY: needs approval (the manifest's labels and the ratio, as in B0 and B6) -->
+              <div class="rw-still" id="roomStill" hidden>
+                <ul class="rs-manifest">
+                  <li><span>People</span> <i aria-hidden="true"></i> <b id="rsPeople">—</b></li>
+                  <li><span>Letters</span> <i aria-hidden="true"></i> <b id="rsLetters">—</b></li>
+                  <li><span>Countries</span> <i aria-hidden="true"></i> <b id="rsCountries">—</b></li>
+                </ul>
+                <p class="rs-ratio" id="rsRatio"></p>
+                <p class="rs-ratio-s" id="rsRatioS"></p>
+              </div>
+              <!-- COPY: needs approval ("people have joined") -->
+              <p class="rw-count"><b id="roomCount">—</b> <span>people have joined</span></p>
+              <p class="rw-showing" id="roomShowing" hidden></p>
+              <!-- COPY: needs approval -->
+              <p class="rw-legend" id="roomLegend">One sheet for every person who has joined. Bright sheets carry a letter you can read.</p>
+              <p class="rw-state" id="roomState" hidden></p>
+              <!-- COPY: needs approval -->
+              <button type="button" class="tool-btn rw-retry" id="roomRetry" hidden>Try again</button>
+              <a class="rw-add" id="roomAdd" href="#haveyoursay" hidden>Add yours <span aria-hidden="true">→</span></a>
+            </div>
+          </div>
+
+          <!-- COPY: needs approval (the hint, the keys line and the bar's labels) -->
+          <div class="room-hint" id="roomHint">
+            <span class="rh-wide">drag to look around · click a sheet to read it</span>
+            <span class="rh-phone">swipe to step between letters · tap a sheet to read it</span>
+            <span class="rh-still">previous and next step between letters · click a sheet to read it</span>
+          </div>
+          <div class="room-keys" id="roomKeys">
+            <span class="rk-walk">↑ ↓ or W S to walk · ← → to look around · enter to read the ringed sheet</span>
+            <span class="rk-step">arrow keys step between letters · enter to read the ringed sheet</span>
+            <span class="rk-over">enter to step into the field</span>
+            <span class="rk-beats">enter to step into the field · tab to the controls</span>
+          </div>
+          <div class="room-nav" id="roomNav" role="group" aria-label="Move through the Archive" hidden>
+            <button type="button" data-nav="enter" hidden>Enter the field</button>
+            <button type="button" data-nav="prev">Previous</button>
+            <button type="button" data-nav="next">Next</button>
+            <button type="button" data-nav="random">Random</button>
+            <button type="button" data-nav="mine">Find mine</button>
+            <button type="button" data-nav="filter" aria-expanded="false" aria-controls="roomFilter">Filter</button>
+            <button type="button" data-nav="list">List view</button>
+            <button type="button" data-nav="read">Read</button>
+            <button type="button" data-nav="replay" aria-label="Replay the drop" hidden>Replay</button>
+            <button type="button" data-nav="overview" hidden>Overview</button>
+          </div>
+          <div class="room-filter" id="roomFilter" role="group" aria-label="Filter the letters" hidden>
+            <label class="rf-l">Country <select id="roomFilterCountry" class="rf-sel"><option value="">Every country</option></select></label>
+            <label class="rf-l">Age <select id="roomFilterAge" class="rf-sel"><option value="">Every age</option></select></label>
+            <div class="rf-acts">
+              <button type="button" class="tool-btn" data-filter="clear">Clear</button>
+              <button type="button" class="tool-btn" data-filter="done">Done</button>
+            </div>
+          </div>
+          <!-- sound, off by default (brief §9): only a press makes any sound; js/archive/sound.js makes it all in the browser -->
+          <!-- COPY: needs approval ("Sound", "off", "on") -->
+          <button type="button" class="room-sound" id="roomSound" aria-pressed="false">Sound<span class="rsd-state" aria-hidden="true">off</span></button>
+
+          <!-- the two dossier-appendix cards: they fold away to their headings -->
+          <div class="room-panels">
+            <section class="rd-card rd-card-who is-open" aria-labelledby="rdWhoH">
+              <h3 class="rd-card-t"><button type="button" class="rd-card-h" id="rdWhoH" aria-expanded="true" aria-controls="rdWho"><span class="rd-card-k">Appendix A</span> Who is writing</button></h3>
+              <div class="rd-card-b" id="rdWho">
+                <div class="rd-figs">
+                  <div class="rd-fig">
+                    <div class="rd-n" id="rdPeople">—</div>
+                    <div class="rd-l">people have joined</div>
+                  </div>
+                  <div class="rd-fig">
+                    <div class="rd-n" id="rdCountries">—</div>
+                    <div class="rd-l">countries represented</div>
+                  </div>
+                  <div class="rd-fig">
+                    <div class="rd-n" id="rdLetters">—</div>
+                    <div class="rd-l">letters in the archive</div>
+                  </div>
+                </div>
+                <div class="rd-ages" id="rdAges"></div>
+              </div>
+            </section>
+            <section class="rd-card rd-card-says is-open" aria-labelledby="rdSaysH">
+              <h3 class="rd-card-t"><button type="button" class="rd-card-h" id="rdSaysH" aria-expanded="true" aria-controls="rdSays"><span class="rd-card-k">Appendix B</span> What the archive says</button></h3>
+              <div class="rd-card-b" id="rdSays">
+                <ul class="rd-find" id="rdFindings"></ul>
+              </div>
+            </section>
+          </div>
+          <p class="sr-only" id="roomLive" aria-live="polite"></p>
+        </div>
+      </div>
+
+      <!-- ?archiveSim=N (a check for the team, never on the live site): fixed to the screen wherever it runs -->
+      <p class="room-sim" id="roomSim" hidden></p>
+
+      <div class="room-data">
+        <!-- the list view: every readable letter, by keyboard and screen reader, with or without 3D; filled by js/tools/h6.js -->
+        <div class="room-letters" id="roomLetters" hidden>
+          <h3 class="rd-h" id="roomLettersH" tabindex="-1">Read the letters</h3>
+          <p class="rl-count" id="roomLettersCount" role="status"></p>
+          <div class="rl-tools" id="roomLettersTools">
+            <label class="rf-l rl-search">Search the letters <input type="search" class="rf-sel" id="roomLettersSearch" autocomplete="off" /></label>
+            <label class="rf-l">Country <select class="rf-sel" id="roomLettersCountry"><option value="">Every country</option></select></label>
+            <label class="rf-l">Age <select class="rf-sel" id="roomLettersAge"><option value="">Every age</option></select></label>
+          </div>
+          <ol class="rl-list" id="roomLettersList" aria-labelledby="roomLettersH"></ol>
+          <p class="rl-none" id="roomLettersNone" hidden></p>
+          <div class="rl-nav">
+            <button type="button" class="tool-btn" id="roomLettersPrev">Previous</button>
+            <span class="rl-page" id="roomLettersPage"></span>
+            <button type="button" class="tool-btn" id="roomLettersNext">Next</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    </section>
+
+    <!-- reading happens in HTML, not in 3D: legible, selectable, accessible -->
+    <div class="room-reader" id="roomReader" role="dialog" aria-modal="true" aria-labelledby="roomReaderMeta" hidden>
+      <div class="room-reader-sheet">
+        <div class="room-reader-scroll">
+          <button class="room-reader-x" id="roomReaderX" aria-label="Close">✕</button>
+          <div class="room-reader-meta" id="roomReaderMeta"></div>
+          <div class="room-reader-body" id="roomReaderBody"></div>
+        </div>
+      </div>
+    </div>
+    <!-- ══ H6 ARCHIVE · END ══ -->
+
+    <!-- ═══ DISCLAIMER ═══ -->
+    <div class="disclaimer">
+      <details class="disc-box">
+        <summary class="disc-title"><span>Methodology &amp; disclaimer <span aria-hidden="true">▾</span></span></summary>
+        <div class="disc-text">
+          A work of data art and advocacy, not a policy document. Defence
+          spending serves real purposes — deterrence, disaster response,
+          peacekeeping — and many who serve do so with dedication. The
+          investment-gap figures are estimates from peer-reviewed and UN-agency
+          sources; these crises need political will and capacity, not money
+          alone. We have not invented or inflated any figure; all data was
+          verified against primary sources in June 2026.
+        </div>
+      </details>
+    </div>
+
+    <!-- the genuine last word -->
+    <div class="closing-line">
+      The world is not simple.<br />But some of its choices are starker than we
+      allow ourselves to see.
+    </div>
+
+    <!-- ═══ STUDIO ═══ -->
+    <div class="studio">
+      <div class="st-credit-row">
+        <img
+          class="st-logo-img"
+          src="assets/blueprint-logo-white.png"
+          alt="Blueprint"
+        />
+        <span class="st-x">×</span>
+        <span class="st-wordmark">StudioEX</span>
+      </div>
+      <div class="st-sub">
+        An artwork by Blueprint · Produced by StudioEX · 2026
+      </div>
+      <div class="st-links">
+        <a href="https://www.thesixdegrees.co" target="_blank"
+          >The Six Degrees Project</a
+        >
+        <a href="https://www.studioex.co" target="_blank">StudioEX</a>
+        <a
+          href="#"
+          onclick="
+            openShare();
+            return false;
+          "
+          >Share this artwork</a
+        >
+        <a href="mailto:hello@studioex.co">Contact</a>
+        <a href="privacy.html">Privacy</a>
+      </div>
+    </div>
+
+    <footer>
+      <p>
+        Sources:
+        <a
+          href="https://www.sipri.org/publications/2026/sipri-fact-sheets/trends-world-military-expenditure-2025"
+          target="_blank"
+          >SIPRI 2026</a
+        >
+        ·
+        <a href="https://www.visionofhumanity.org" target="_blank"
+          >IEP Global Peace Index 2026</a
+        >
+        ·
+        <a href="https://watson.brown.edu/costsofwar" target="_blank"
+          >Brown Univ. Costs of War</a
+        >
+        · <a href="https://www.icanw.org" target="_blank">ICAN 2026</a> ·
+        <a href="https://www.unhcr.org/global-trends" target="_blank"
+          >UNHCR Global Trends 2026</a
+        >
+        ·
+        <a href="https://www.unocha.org" target="_blank">UN OCHA GHO 2026</a> ·
+        <a href="https://www.worldbank.org" target="_blank"
+          >World Bank / Ukraine RDNA5</a
+        >
+        ·
+        <a href="https://news.un.org/en/story/2026/04/1167336" target="_blank"
+          >Gaza RDNA 2026</a
+        >
+        · <a href="https://acleddata.com" target="_blank">ACLED</a> ·
+        <a href="https://childrenandarmedconflict.un.org" target="_blank"
+          >UN CAAC</a
+        >
+        · <a href="https://www.fao.org" target="_blank">FAO SOFI</a> ·
+        <a href="https://www.who.int" target="_blank">WHO</a> ·
+        <a href="https://www.unesco.org" target="_blank">UNESCO</a> ·
+        <a href="https://unhabitat.org" target="_blank">UN-Habitat</a> ·
+        <a href="https://iea.org" target="_blank">IEA</a> ·
+        <a href="https://www.unwomen.org" target="_blank">UN Women</a> ·
+        <a href="https://www.ipcc.ch" target="_blank">IPCC</a> ·
+        <a href="https://oceanpanel.org" target="_blank">Ocean Panel</a> ·
+        <a href="https://ipbes.net" target="_blank">IPBES</a> ·
+        <a href="https://www.sgr.org.uk" target="_blank">SGR / CEOBS</a>
+      </p>
+      <p class="review-link">Test version for feedback. Nothing you enter on this page is collected; the Archive shows invented people.</p>
+    </footer>
+
+    <!-- ══ H5 CARD AND SHARE OVERLAYS · START ══ view: js/tools/h5.js, its section of css/tools.css -->
+    <!-- share overlay -->
+    <div class="share-ov" id="shareOv" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+      <div class="share-box">
+        <div class="share-title" id="shareTitle">Share The Cost of War</div>
+        <div class="share-sub">
+          Screenshot your allocation and post it. Or send the link to someone
+          who should see it.
+        </div>
+        <input
+          class="share-inp"
+          type="email"
+          id="emailIn"
+          placeholder="Your email, stay connected with Blueprint & StudioEX"
+        />
+        <button class="btn btn-t" style="width: 100%" onclick="submitEmail()">
+          Keep me informed
+        </button>
+        <div class="share-thanks" id="sThanks" role="status">
+          ✓ Thank you. We'll be in touch about Blueprint and StudioEX projects.
+        </div>
+        <div class="share-note">We will never sell or share your data.</div>
+        <div class="share-links-row">
+          <button class="s-lbtn" onclick="doShare('twitter')">
+            Twitter / X
+          </button>
+          <button class="s-lbtn" onclick="doShare('linkedin')">LinkedIn</button>
+          <button class="s-lbtn" onclick="doShare('copy')">Copy Link</button>
+          <button
+            class="s-lbtn"
+            onclick="window.open('https://www.thesixdegrees.co', '_blank')"
+          >
+            The Six Degrees
+          </button>
+        </div>
+        <button type="button" class="share-close" onclick="closeShare()">Close</button>
+      </div>
+    </div>
+
+    <!-- shareable card overlay -->
+    <div class="sc-overlay" id="scOverlay" role="dialog" aria-modal="true" aria-labelledby="scHeadline">
+      <div class="sc-modal">
+        <div class="sc-print">
+        <div id="shareCard">
+          <div class="sc-header">
+            <div class="sc-eyebrow">The Cost of War · 2026</div>
+            <div class="sc-logo">Blueprint × StudioEX</div>
+          </div>
+          <div class="sc-headline" id="scHeadline">
+            I choose to fund the planet.
+          </div>
+          <div class="sc-issues" id="scIssues"></div>
+          <div class="sc-divider"></div>
+          <div class="sc-stat-row">
+            <div class="sc-stat" id="scStatLeft"></div>
+            <div class="sc-stat-right" id="scStatRight"></div>
+          </div>
+          <div class="sc-divider"></div>
+          <div class="sc-footer-row">
+            <div class="sc-footer-left" id="scCountryLine"></div>
+            <div class="sc-footer-right">studioex.co<br />@404blueprint</div>
+          </div>
+        </div>
+        </div>
+        <div class="sc-side">
+        <div class="sc-actions">
+          <button class="btn btn-t" onclick="downloadCard()">
+            <span aria-hidden="true">↓</span> Download PNG
+          </button>
+          <button class="btn btn-w" onclick="shareCardTo('twitter')">
+            Post to X
+          </button>
+          <button class="btn btn-w" onclick="shareCardTo('linkedin')">
+            LinkedIn
+          </button>
+          <button class="btn btn-w" onclick="shareCardTo('instagram')">
+            Copy for Instagram
+          </button>
+        </div>
+        <button type="button" class="sc-close" onclick="closeCard()">Close</button>
+        </div>
+      </div>
+    </div>
+    <!-- ══ H5 CARD AND SHARE OVERLAYS · END ══ -->
+
+    <!-- The story first: it never waits for the tools' scripts or supabase-js (a slow phone draws
+         its first picture sooner). js/data.js is the only home for figures; the story reads it too. -->
+    <script src="js/data.js"></script>
+    <script>/* preview copy only: js/data.js's values by name, so the story can read them if the host forbids eval */ window.__cowDataByName = { DEFENCE: DEFENCE, MIL_PER_SECOND: MIL_PER_SECOND, VIOLENCE_PER_SECOND: VIOLENCE_PER_SECOND, NUKE_PER_SECOND: NUKE_PER_SECOND, DEATHS_PER_YEAR: DEATHS_PER_YEAR, SECONDS_PER_DEATH: SECONDS_PER_DEATH, globalContext: globalContext, spendBreakdown: spendBreakdown, machineData: machineData, topSpenders: topSpenders, destructionData: destructionData, displacedStats: displacedStats, displacementBreakdown: displacementBreakdown, humanData: humanData, issueData: issueData, countryData: countryData, violenceBreakdown: violenceBreakdown, conflictCosts: conflictCosts, envFacts: envFacts, humanImpactExtra: humanImpactExtra, countryTrend: countryTrend, GLOBAL_TREND: GLOBAL_TREND, emittersCompare: emittersCompare, taxBrackets: taxBrackets, GOV_SPEND_GDP: GOV_SPEND_GDP, CURRENCY: CURRENCY, countryCoords: countryCoords, seededCountrySignups: seededCountrySignups, seededPriorityWeights: seededPriorityWeights };</script>
+    <!-- Native scroll; no smooth-scroll library. -->
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+    <!-- Engine: core, camera maths, chrome + atmosphere (one file) -->
+    <script src="js/story/engine.js"></script>
+    <!-- Assets the scenes read when the story starts (data and drawings, not story code):
+         S05's drawings, and S07's land outline (Natural Earth, public domain, read only) -->
+    <script src="js/story-assets/s05-drawings.js"></script>
+    <script src="js/map/land-110m.js"></script>
+    <!-- The scenes, S00 to S13, one section each; its last lines start the story -->
+    <script src="js/story/scenes.js"></script>
+    <!-- The tools, deferred: fetched at low priority, then run in exactly this order once the page
+         has been read, after the story has started. supabase-js, config, backend, main as before. -->
+    <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0"></script>
+    <script defer src="js/config.js"></script>
+    <script defer src="js/backend.js"></script>
+    <!-- tools: state and logic -->
+    <script defer src="js/main.js"></script>
+    <!-- tools: one view per tool, each reading main.js through ToolView -->
+    <script defer src="js/tools/h1.js"></script>
+    <script defer src="js/tools/h2.js"></script>
+    <script defer src="js/tools/h3.js"></script>
+    <script defer src="js/tools/h4.js"></script>
+    <script defer src="js/tools/h5.js"></script>
+    <script defer src="js/tools/h6.js"></script>
+    <!-- The Archive: lazy-loads Three.js only when it nears the viewport -->
+    <script defer src="js/room.js"></script>
+  
+
+  </body>
+</html>
