@@ -9,8 +9,8 @@
     { f: [34, 100, 312, 446], c: 418, t: [176, 22], o: [187.5, 406, 900], u: [[10, 12, 2.2, 0.95], [-6, 20, -1.6, 0.75]], b: [[26, 70, 328, 484], [10, 570, 355, 128], [42, 410, 284, 122]] },
   ];
   var the = C("THE", "index.html:76"), cost = C("COST OF WAR", "index.html:77"), head = [C("▚", "index.html:71"), C(" ACQUIRING TARGET… PATTERN RECOGNITION ONLINE", "index.html:71-72")],
-    cred = C("Blueprint × StudioEX", "index.html:65"), vsrc = B("VIOLENCE · PER SECOND · IEP GPI 2026"), since = C("Since you opened this file, the world has spent", "index.html:86"),
-    mil = [C("on its militaries", "index.html:89"), B(" · SIPRI 2026 · RUNNING")],
+    cred = C("Blueprint × StudioEX", "index.html:65"), vsrc = B("VIOLENCE · PER SECOND · IEP GPI 2026"), since = S.newCopy("Since you opened this file, violence has cost humanity", "Greg, Dec 2026: counts the headline's cost of violence"),
+    mil = [B("· IEP GPI 2026 · RUNNING")],
     rate = [C("Every second, violence costs humanity ", "index.html:80"), S.fig("VIOLENCE_PER_SECOND", "usd"), C(". This page cross-references what we spend on destruction against what that same money could build.", "index.html:80-82")];
   var T = [
     ["t-labelW", B("FILE · THE COST OF WAR"), 0, [164, 102, 12], [44, 83, 11], 1],

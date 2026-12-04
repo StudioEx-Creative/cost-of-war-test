@@ -185,8 +185,8 @@
     return node;
   };
   function writeLive(it, now) {
-    var secs = (now - OPENED) / 1000, s;
-    if (it.kind === "military") { var v = secs * get("MIL_PER_SECOND"); s = it.fmt ? it.fmt(v) : FMT.usd(Math.floor(v)); }
+    var secs = ((Story.debug.clock || now) - OPENED) / 1000, s;
+    if (it.kind === "military") { var v = secs * get("VIOLENCE_PER_SECOND"); s = it.fmt ? it.fmt(v) : FMT.usd(Math.floor(v)); }
     else { var n = Math.floor(secs * (get("DEATHS_PER_YEAR") / 31536000)); s = it.fmt ? it.fmt(n) : String(n); }
     if (it.el._tx !== s) it.el.textContent = it.el._tx = s;
     it.last = now;
